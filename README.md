@@ -1,228 +1,373 @@
-# Shopping List App
+# ShoppingListApp
+
+A simple, user-friendly shopping list application built with **React Native, Expo, TypeScript and Redux Toolkit**.
+
+The application allows users to create and manage shopping lists by adding, editing, deleting and marking shopping items as purchased. It uses Redux for centralized state management and AsyncStorage to save shopping list data locally so that items remain available after restarting the application.
+
+---
 
 ## 1. Project Overview
 
-The Shopping List App is a React Native application developed using TypeScript. It allows users to manage their shopping items by adding, editing, deleting and marking items as purchased.
+ShoppingListApp was developed to provide users with a convenient way to organize their shopping activities.
 
-The application uses Redux Toolkit for state management and AsyncStorage for local data persistence. This allows shopping-list data to remain available when the application is closed and reopened.
+Instead of relying on handwritten shopping lists or remembering items, users can manage their shopping items digitally through a clean and interactive mobile application.
+
+The application focuses on simplicity, usability, reusable components and effective state management.
 
 ## 2. Project Objectives
 
-The main objectives are to:
+The main objectives of this project are to:
 
-- Provide a user-friendly shopping-list interface.
-- Allow users to add shopping items with quantities.
-- Allow users to edit item names and quantities.
-- Allow users to delete shopping items.
-- Allow users to mark items as purchased using checkboxes.
-- Store shopping-list data locally.
-- Load previously saved items when the application starts.
-- Provide visual feedback and error messages.
+- Develop a user-friendly shopping list application.
+- Implement Redux for centralized state management.
+- Allow users to add, edit and delete shopping items.
+- Allow users to mark items as purchased.
+- Manage item quantities.
+- Prevent duplicate shopping items.
+- Store shopping list data locally using AsyncStorage.
+- Retrieve saved shopping items when the application is reopened.
+- Use reusable components and maintain separation of concerns.
 
 ## 3. Technologies Used
 
 | Technology | Purpose |
 |---|---|
-| React Native | Mobile application development |
-| TypeScript | Type-safe application development |
-| Expo | Development and application testing |
-| Redux Toolkit | State management |
-| React Redux | Connecting components to Redux |
-| AsyncStorage | Local data persistence |
-| Jest | Automated testing |
-| Babel | Transforming TypeScript for Jest |
-| Git and GitHub | Version control and project backup |
+| React Native | Building the mobile application interface |
+| Expo | Simplifying React Native development and testing |
+| TypeScript | Providing type safety and reducing programming errors |
+| Redux Toolkit | Managing application state |
+| React Redux | Connecting React components to the Redux store |
+| AsyncStorage | Persisting shopping list data locally |
+| Expo Vector Icons | Providing icons for shopping item actions |
+| Jest | Testing application functionality |
+| React Native Testing Library | Supporting component testing |
 
-## 4. Project Structure
+## 4. Application Features
+
+### 4.1 Empty Shopping List State
+
+When the application has no shopping items, an empty-state screen is displayed.
+
+It includes:
+- An empty shopping bag illustration.
+- A heading indicating that the shopping list is empty.
+- A short message encouraging users to add their first item.
+- An Add Item button.
+
+The add-item form is hidden initially.
+
+### 4.2 Add Shopping Items
+
+Users can add shopping items by selecting the Add Item button.
+
+The application displays a form containing:
+- An item name input field.
+- A quantity input field.
+- An Add Item button.
+- A Cancel button.
+
+The application validates the input before adding an item.
+
+Validation includes:
+- Item names cannot be empty.
+- Quantities must be valid positive integers.
+- Duplicate item names are not allowed.
+
+Duplicate checking ignores differences in uppercase and lowercase letters and unnecessary spaces.
+
+For example, "Milk", "milk" and " Milk " are treated as the same item.
+
+When an item is successfully added, the form closes and the updated shopping list is displayed.
+
+### 4.3 Cancel Adding Items
+
+Users can cancel the add-item process without saving anything.
+
+When Cancel is selected:
+- The form closes.
+- No item is added.
+- The previous screen is displayed again.
+
+### 4.4 Edit Shopping Items
+
+Users can modify existing shopping items.
+
+The editing functionality allows users to:
+- Change the item name.
+- Update the quantity.
+- Save changes.
+- Cancel editing.
+
+Validation ensures that item names and quantities are valid before changes are saved.
+
+### 4.5 Delete Shopping Items
+
+Users can remove unwanted items from their shopping list.
+
+When an item is deleted, the Redux state is updated and the shopping list is refreshed.
+
+If all items are deleted, the empty-state screen is displayed again.
+
+### 4.6 Mark Items as Purchased
+
+Each shopping item includes a checkbox.
+
+Users can select the checkbox to mark an item as purchased.
+
+Purchased items are visually distinguished using:
+- A checked checkbox.
+- A strikethrough effect on the item name.
+
+Users can also uncheck an item if necessary.
+
+### 4.7 Shopping Progress Indicator
+
+The application displays the percentage of shopping items that have been purchased.
+
+The progress indicator updates automatically when users mark items as purchased or unpurchased.
+
+### 4.8 Feedback and Error Handling
+
+The application provides feedback when users interact with the shopping list.
+
+Success messages include:
+- Item added successfully.
+- Item updated successfully.
+- Item deleted successfully.
+
+Error handling includes:
+- Empty item names.
+- Invalid quantities.
+- Duplicate shopping items.
+- Errors encountered while loading saved shopping items.
+
+Feedback messages automatically disappear after a short period.
+
+## 5. Redux State Management
+
+Redux Toolkit is used to manage the shopping list state centrally.
+
+The application uses Redux to handle the following operations:
+
+| Redux Action | Description |
+|---|---|
+| `addItem` | Adds a new shopping item |
+| `editItem` | Updates an existing item |
+| `deleteItem` | Removes an item |
+| `togglePurchased` | Changes the purchased status |
+| `loadSavedItems` | Retrieves previously saved shopping items |
+
+Typed Redux hooks are implemented using `useAppDispatch` and `useAppSelector`.
+
+The HomeScreen dispatches Redux actions and retrieves the shopping list from the Redux store.
+
+This approach separates application state management from the user interface.
+
+## 6. Data Persistence
+
+AsyncStorage is used to store shopping list data locally on the device.
+
+The application includes data persistence functionality to ensure that shopping items are not lost when the application is closed.
+
+The persistence process works as follows:
+
+1. Users add, edit or delete shopping items.
+2. Redux updates the application state.
+3. The updated shopping list is saved to AsyncStorage.
+4. When the application starts, saved items are retrieved.
+5. The shopping list is displayed using the restored data.
+
+The application also provides loading and error states while retrieving saved data.
+
+## 7. Project Structure
+
+The application follows a modular architecture to maintain separation of concerns.
+
+Key project folders and components include:
 
 ```text
 ShoppingListApp/
 │
+├── assets/
+│   └── empty-state.png
+│
+├── src/
+│   ├── components/
+│   │   ├── AddItemForm.tsx
+│   │   ├── EmptyList.tsx
+│   │   ├── FeedbackMessage.tsx
+│   │   ├── ShoppingItemCard.tsx
+│   │   └── ShoppingList.tsx
+│   │
+│   ├── features/
+│   │   └── shoppingList/
+│   │       └── ShoppingListSlice.ts
+│   │
+│   ├── hooks/
+│   │   └── reduxHooks.ts
+│   │
+│   ├── screens/
+│   │   └── HomeScreen.tsx
+│   │
+│   ├── types/
+│   │   └── ShoppingItem.ts
+│   │
+│   └── store/
+│       └── store.ts
+│
 ├── App.tsx
 ├── package.json
-├── jest.config.js
 ├── tsconfig.json
-├── README.md
-│
-└── src/
-    ├── app/
-    │   └── store.ts
-    │
-    ├── components/
-    │   ├── AddItemForm.tsx
-    │   ├── EmptyList.tsx
-    │   ├── FeedbackMessage.tsx
-    │   ├── ShoppingItemCard.tsx
-    │   └── ShoppingList.tsx
-    │
-    ├── features/
-    │   └── shoppingList/
-    │       ├── ShoppingListSlice.ts
-    │       └── __tests__/
-    │           ├── ShoppingListIntegration.test.ts
-    │           └── ShoppingListSlice.test.ts
-    │
-    ├── hooks/
-    │   └── reduxHooks.ts
-    │
-    ├── screens/
-    │   └── HomeScreen.tsx
-    │
-    ├── storage/
-    │   ├── shoppingListStorage.ts
-    │   └── __tests__/
-    │       └── shoppingListStorage.test.ts
-    │
-    └── types/
-        └── ShoppingItem.ts
+└── README.md
 ```
 
-## 5. Application Features
+*Note: This is a guide to the main application files. Additional configuration, storage, navigation and testing files may also be present in the project.*
 
-### Adding Items
-Users can enter an item name and quantity to add it to their shopping list.
+### Component Responsibilities
 
-### Editing Items
-Users can update the name and quantity of an existing item.
+**HomeScreen.tsx**
+- Main application screen.
+- Connects the interface to Redux.
+- Controls the visibility of the empty state and add-item form.
+- Handles adding, editing, deleting and purchasing items.
+- Displays loading, success and error feedback.
 
-### Deleting Items
-Users can remove items they no longer need.
+**AddItemForm.tsx**
+- Provides the form for entering shopping items.
+- Validates item names and quantities.
+- Includes Add Item and Cancel actions.
 
-### Purchased Items
-Users can mark items as purchased using a checkbox.
+**EmptyList.tsx**
+- Displays the empty shopping list illustration and message.
+- Provides the initial Add Item button.
 
-### Data Persistence
-The application saves shopping-list data using AsyncStorage and loads saved items when the application starts.
+**ShoppingList.tsx**
+- Displays shopping items using FlatList.
+- Calculates shopping progress.
+- Connects each item to its reusable card component.
 
-### Validation and Feedback
-The application validates user input and provides feedback when items are added, edited or deleted. It also handles storage errors.
+**ShoppingItemCard.tsx**
+- Displays individual shopping items.
+- Supports editing, deleting and marking items as purchased.
 
-## 6. State Management
+**FeedbackMessage.tsx**
+- Displays success and error messages.
 
-Redux Toolkit manages the shopping-list state.
+**ShoppingListSlice.ts**
+- Contains Redux state and shopping list actions.
+- Handles shopping list updates and saved-item loading.
 
-The application uses the following Redux actions:
+**reduxHooks.ts**
+- Provides typed Redux dispatch and selector hooks.
 
-- `addItem` – Adds a new shopping item.
-- `editItem` – Updates an existing shopping item.
-- `deleteItem` – Removes a shopping item.
-- `togglePurchased` – Changes the purchased status.
-- `setStorageError` – Updates the storage error message.
-- `loadSavedItems` – Loads previously saved shopping-list items.
-
-## 7. Data Persistence
-
-AsyncStorage is used to store shopping-list information locally on the device.
-
-The application uses the storage key:
-
-`@shopping_list_items`
-
-Shopping items are converted into JSON before being saved and converted back into objects when loaded.
+**store.ts**
+- Configures the Redux store.
 
 ## 8. Installation and Setup
 
-### Requirements
+### Prerequisites
+
+Before running the project, ensure that the following are installed:
 
 - Node.js
 - npm
-- Visual Studio Code or another code editor
-- Expo Go for testing on Android
-- Git (optional, for version control)
+- Expo-compatible development environment
+- Android emulator, physical Android device or Expo Go
 
-### Step 1: Clone the Repository
+### Step 1: Clone the repository
 
 ```bash
 git clone https://github.com/Lutricia-The-Coder/ShoppingList-RN.git
 ```
 
-Replace the placeholder with the actual GitHub repository URL.
-
-### Step 2: Open the Project
+### Step 2: Navigate to the project
 
 ```bash
 cd ShoppingListApp
 ```
 
-### Step 3: Install Dependencies
+### Step 3: Install dependencies
 
 ```bash
 npm install
 ```
 
-### Step 4: Start the Application
+### Step 4: Install Expo Vector Icons
+
+```bash
+npx expo install @expo/vector-icons
+```
+
+### Step 5: Start the application
 
 ```bash
 npx expo start
 ```
 
-To run the web version:
+Scan the QR code using Expo Go or open the project using an available emulator.
+
+### Running on the web
+
+If the required web dependencies are not installed, run:
+
+```bash
+npx expo install react-dom react-native-web
+```
+
+Then start the application:
 
 ```bash
 npx expo start --web
 ```
 
-To run on Android:
+## 9. Testing and Verification
 
-```bash
-npx expo start --android
-```
+The project uses Jest and React Native Testing Library to test application functionality.
 
-Alternatively, scan the Expo QR code using Expo Go on an Android device.
-
-## 9. Running Automated Tests
-
-The project uses Jest for automated testing.
-
-Run all tests:
+Run the test suite using:
 
 ```bash
 npm test -- --runInBand
 ```
 
-Run TypeScript verification:
+Run TypeScript validation using:
 
 ```bash
 npx tsc --noEmit
 ```
 
-### Testing Coverage
-
-The project currently contains 15 automated tests across three test suites.
-
-| Test suite | Tests |
-|---|---:|
-| ShoppingListSlice tests | 4 |
-| ShoppingListIntegration tests | 6 |
-| ShoppingListStorage tests | 5 |
-| **Total** | **15** |
-
-The tests cover:
-
-- Adding shopping items.
-- Editing shopping items.
-- Deleting shopping items.
-- Toggling purchased status.
-- Redux store updates.
-- Storage error state handling.
-- Saving shopping items.
-- Loading shopping items.
-- Handling empty storage.
-- Handling storage failures.
-
 ## 10. User Guide
 
-1. Open the Shopping List App.
-2. Enter the name of the shopping item.
-3. Enter the required quantity.
-4. Select the add button to add the item.
-5. Use the edit option to change an item's name or quantity.
-6. Use the checkbox to mark an item as purchased.
-7. Use the delete option to remove an item.
-8. Close and reopen the application to access previously saved 
+1. Open the ShoppingListApp.
+2. If the shopping list is empty, the empty-state illustration and Add Item button will appear.
+3. Select Add Item to open the shopping item form.
+4. Enter the item name and quantity.
+5. Select Add Item to save the item.
+6. The form closes and the shopping list displays the new item.
+7. Use the pencil icon to edit an item.
+8. Use the trash icon to delete an item.
+9. Select the checkbox to mark an item as purchased.
+10. Select Add Item to add more items.
+11. Select Cancel if you decide not to add an item.
+12. Close the application 
 
 ## 11. Conclusion
 
-The Shopping List App provides a simple way to manage shopping items. It demonstrates the use of React Native, TypeScript, Redux Toolkit and AsyncStorage to build a modular application with state management and local data persistence.
+ShoppingListApp demonstrates the use of React Native, TypeScript and Redux Toolkit to develop a functional shopping list application.
 
-The application was tested on both web and Android, and its automated tests passed.
+The project implements reusable components, centralized state management, data persistence and input validation.
+
+It provides users with an organized way to manage shopping items while demonstrating important mobile application development concepts, including CRUD operations, state management, component reusability and local data storage.
+
+---
+
+## 12. References
+
+- React Native: https://reactnative.dev/
+- Expo: https://docs.expo.dev/
+- Redux Toolkit: https://redux-toolkit.js.org/
+- Redux with TypeScript: https://redux.js.org/usage/usage-with-typescript
+- React Redux: https://react-redux.js.org/
+- AsyncStorage: https://react-native-async-storage.github.io/async-storage/
+- Jest: https://jestjs.io/
+- React Native Testing Library: https://callstack.github.io/react-native-testing-library/
