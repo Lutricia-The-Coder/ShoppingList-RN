@@ -34,6 +34,11 @@ The main objectives of this project are to:
 - Retrieve saved shopping items when the application is reopened.
 - Use reusable components and maintain separation of concerns.
 
+##  to install the app:
+     ```
+     https://expo.dev/accounts/lutricia/projects/ShoppingListApp/builds/8f832f4c-ae22-45af-9502-dfd1deeb3343
+
+     ```
 ## 3. Technologies Used
 
 | Technology | Purpose |
