@@ -14,8 +14,12 @@
     "react-redux": "^9.3.1"
   },
   "devDependencies": {
-    "@types/jest": "30.0.0",
+    "@babel/core": "^8.1.4",
+    "@babel/preset-env": "^8.1.4",
+    "@babel/preset-typescript": "^8.0.7",
+    "@types/jest": "^30.0.0",
     "@types/react": "~19.3.0",
+    "babel-jest": "^30.5.2",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.16",
     "typescript": "~6.0.3"
@@ -25,7 +29,7 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-     "test": "jest"
+    "test": "jest"
   },
   "private": true
 }
