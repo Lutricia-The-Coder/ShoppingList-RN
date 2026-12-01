@@ -1,12 +1,32 @@
-import { createSlice, PayloadAction, nanoid } from '@reduxjs/toolkit';
+
+import {
+  createSlice,
+  createAsyncThunk,
+  PayloadAction,
+  nanoid,
+} from '@reduxjs/toolkit';
+
 import { ShoppingItem } from '../../types/ShoppingItem';
+import { loadShoppingItems } from '../../storage/shoppingListStorage';
+
+// Load saved items from AsyncStorage
+export const loadSavedItems = createAsyncThunk(
+  'shoppingList/loadSavedItems',
+  async () => {
+    return await loadShoppingItems();
+  }
+);
 
 interface ShoppingListState {
   items: ShoppingItem[];
+  loading: boolean;
+  error: string | null;
 }
 
 const initialState: ShoppingListState = {
   items: [],
+  loading: true,
+  error: null,
 };
 
 const shoppingListSlice = createSlice({
@@ -62,6 +82,25 @@ const shoppingListSlice = createSlice({
         item.purchased = !item.purchased;
       }
     },
+  },
+
+  extraReducers: builder => {
+    builder
+      .addCase(loadSavedItems.pending, state => {
+        state.loading = true;
+        state.error = null;
+      })
+
+      .addCase(loadSavedItems.fulfilled, (state, action) => {
+        state.items = action.payload;
+        state.loading = false;
+      })
+
+      .addCase(loadSavedItems.rejected, (state, action) => {
+        state.loading = false;
+        state.error =
+          action.error.message || 'Could not load your shopping list.';
+      });
   },
 });
 
