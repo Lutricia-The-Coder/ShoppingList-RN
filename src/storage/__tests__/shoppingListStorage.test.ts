@@ -57,4 +57,25 @@ describe('Shopping List Storage Tests', () => {
 
     expect(loadedItems).toEqual([]);
   });
+
+  test('should report an error when saving items fails', async () => {
+    jest.spyOn(AsyncStorage, 'setItem').mockRejectedValueOnce(
+      new Error('Storage unavailable')
+    );
+
+    await expect(saveShoppingItems(sampleItems)).rejects.toThrow(
+      'Storage unavailable'
+    );
+  });
+
+  test('should report an error when loading items fails', async () => {
+    jest.spyOn(AsyncStorage, 'getItem').mockRejectedValueOnce(
+      new Error('Storage unavailable')
+    );
+
+    await expect(loadShoppingItems()).rejects.toThrow(
+      'Storage unavailable'
+    );
+  });
+
 });

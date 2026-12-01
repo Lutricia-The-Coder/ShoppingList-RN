@@ -1,6 +1,6 @@
 
 import { configureStore } from '@reduxjs/toolkit';
-
+import { setStorageError } from '../ShoppingListSlice';
 import shoppingListReducer, {
   addItem,
   editItem,
@@ -76,4 +76,26 @@ describe('Shopping List Redux Integration Tests', () => {
 
     expect(store.getState().shoppingList.items).toHaveLength(0);
   });
+
+test('should store a storage error message in Redux state', () => {
+  const store = createTestStore();
+
+  store.dispatch(
+    setStorageError('Your changes could not be saved. Please try again.')
+  );
+
+  expect(store.getState().shoppingList.error).toBe(
+    'Your changes could not be saved. Please try again.'
+  );
+});
+
+test('should clear the storage error from Redux state', () => {
+  const store = createTestStore();
+
+  store.dispatch(setStorageError('Storage unavailable'));
+  store.dispatch(setStorageError(null));
+
+  expect(store.getState().shoppingList.error).toBeNull();
+});
+
 });
