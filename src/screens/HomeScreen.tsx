@@ -7,6 +7,8 @@ import {
   Text,
   StyleSheet,
   ActivityIndicator,
+  TouchableOpacity,
+  Modal,
 } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '../hooks/reduxHooks';
@@ -21,6 +23,7 @@ import {
 
 import AddItemForm from '../components/AddItemForm';
 import ShoppingList from '../components/ShoppingList';
+import EmptyList from '../components/EmptyList';
 import FeedbackMessage from '../components/FeedbackMessage';
 
 export default function HomeScreen() {
@@ -41,6 +44,13 @@ export default function HomeScreen() {
   const [feedback, setFeedback] = useState('');
   const [feedbackType, setFeedbackType] =
     useState<'success' | 'error'>('success');
+
+  // Controls whether the add-item form is visible
+  const [showForm, setShowForm] = useState(false);
+  const [itemToDelete, setItemToDelete] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
 
   useEffect(() => {
     dispatch(loadSavedItems());
@@ -66,18 +76,38 @@ export default function HomeScreen() {
     setFeedbackType(type);
   };
 
-  const handleAddItem = (
-    name: string,
-    quantity: number
-  ) => {
-    dispatch(addItem(name, quantity));
+  // Function to handle adding a new item
+const handleAddItem = (
+  name: string,
+  quantity: number
+) => {
+  // Check for an existing item (case-insensitive)
+  const duplicateItem = items.some(
+    item =>
+      item.name.trim().toLowerCase() ===
+      name.trim().toLowerCase()
+  );
 
+  if (duplicateItem) {
     showFeedback(
-      `${name} added successfully!`,
-      'success'
+      `${name} is already in your shopping list!`,
+      'error'
     );
-  };
 
+    return;
+  }
+
+  dispatch(addItem(name, quantity));
+
+  setShowForm(false);
+
+  showFeedback(
+    `${name} added successfully!`,
+    'success'
+  );
+};
+
+//editItem function to dispatch the editItem action and show feedback
   const handleEditItem = (
     id: string,
     name: string,
@@ -90,18 +120,28 @@ export default function HomeScreen() {
       'success'
     );
   };
-
+//deleteItem function to dispatch the deleteItem action and show feedback
   const handleDeleteItem = (id: string) => {
     const item = items.find(item => item.id === id);
-
-    dispatch(deleteItem(id));
-
-    showFeedback(
-      `${item?.name ?? 'Item'} deleted successfully!`,
-      'success'
-    );
+    setItemToDelete({
+      id,
+      name: item?.name ?? 'This item',
+    });
   };
 
+  const confirmDeleteItem = () => {
+    if (!itemToDelete) {
+      return;
+    }
+
+    dispatch(deleteItem(itemToDelete.id));
+    showFeedback(
+      `${itemToDelete.name} deleted successfully!`,
+      'success'
+    );
+    setItemToDelete(null);
+  };
+// Function to handle toggling the purchased status of an item
   const handleTogglePurchased = (id: string) => {
     dispatch(togglePurchased(id));
   };
@@ -145,7 +185,7 @@ export default function HomeScreen() {
           />
         )}
 
-        {/* Shopping list content */}
+        {/* Main content */}
         {loading ? (
           <ActivityIndicator
             size="large"
@@ -154,20 +194,92 @@ export default function HomeScreen() {
           />
         ) : (
           <View style={styles.mainContent}>
-            <AddItemForm
-              onAddItem={handleAddItem}
-            />
 
-            <ShoppingList
-              items={items}
-              onTogglePurchased={handleTogglePurchased}
-              onEditItem={handleEditItem}
-              onDeleteItem={handleDeleteItem}
-            />
+            {/* Empty state */}
+            {items.length === 0 && !showForm && (
+              <EmptyList
+                onAddItem={() => setShowForm(true)}
+              />
+            )}
+
+            {/* Add item form */}
+            {showForm && (
+  <AddItemForm
+    onAddItem={handleAddItem}
+    onCancel={() => setShowForm(false)}
+  />
+)}
+
+            {/* Shopping list */}
+            {items.length > 0 && !showForm && (
+              <>
+                <TouchableOpacity
+                  style={styles.addAnotherButton}
+                  onPress={() => setShowForm(true)}
+                  activeOpacity={0.8}
+                  accessibilityRole="button"
+                >
+                  <Text style={styles.addAnotherText}>
+                    + Add Item
+                  </Text>
+                </TouchableOpacity>
+
+                <ShoppingList
+                  items={items}
+                  onTogglePurchased={handleTogglePurchased}
+                  onEditItem={handleEditItem}
+                  onDeleteItem={handleDeleteItem}
+                />
+              </>
+            )}
+
           </View>
         )}
 
       </View>
+
+      <Modal
+        transparent
+        visible={itemToDelete !== null}
+        animationType="fade"
+        onRequestClose={() => setItemToDelete(null)}
+      >
+        <View style={styles.deleteOverlay}>
+          <View
+            style={styles.deleteDialog}
+            accessibilityViewIsModal
+          >
+            <View style={styles.deleteIcon}>
+              <Text style={styles.deleteIconText}>!</Text>
+            </View>
+
+            <Text style={styles.deleteTitle}>Delete this item?</Text>
+            <Text style={styles.deleteMessage}>
+              Are you sure you want to delete &quot;{itemToDelete?.name}&quot;?
+              {'\n'}This action cannot be undone.
+            </Text>
+
+            <View style={styles.deleteActions}>
+              <TouchableOpacity
+                style={styles.cancelDeleteButton}
+                onPress={() => setItemToDelete(null)}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+              >
+                <Text style={styles.cancelDeleteText}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.confirmDeleteButton}
+                onPress={confirmDeleteItem}
+                activeOpacity={0.8}
+                accessibilityRole="button"
+              >
+                <Text style={styles.confirmDeleteText}>Delete</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -253,7 +365,114 @@ const styles = StyleSheet.create({
     gap: 20,
   },
 
+  addAnotherButton: {
+    backgroundColor: '#193D30',
+    paddingVertical: 14,
+    borderRadius: 14,
+    alignItems: 'center',
+  },
+
+  addAnotherText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+
   loader: {
     marginTop: 50,
+  },
+
+  deleteOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    backgroundColor: 'rgba(20, 32, 27, 0.55)',
+  },
+
+  deleteDialog: {
+    width: '100%',
+    maxWidth: 380,
+    alignItems: 'center',
+    paddingHorizontal: 24,
+    paddingTop: 28,
+    paddingBottom: 22,
+    backgroundColor: '#FFFEFA',
+    borderRadius: 22,
+    elevation: 8,
+    shadowColor: '#14201B',
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.18,
+    shadowRadius: 20,
+  },
+
+  deleteIcon: {
+    width: 48,
+    height: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 16,
+    borderRadius: 24,
+    backgroundColor: '#FCE9E6',
+  },
+
+  deleteIconText: {
+    color: '#B9382D',
+    fontSize: 25,
+    fontWeight: '700',
+  },
+
+  deleteTitle: {
+    color: '#153D30',
+    fontSize: 21,
+    fontFamily: 'Georgia',
+    fontWeight: 'bold',
+    textAlign: 'center',
+  },
+
+  deleteMessage: {
+    marginTop: 10,
+    color: '#66766F',
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: 'center',
+  },
+
+  deleteActions: {
+    width: '100%',
+    flexDirection: 'row',
+    gap: 12,
+    marginTop: 24,
+  },
+
+  cancelDeleteButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+    borderWidth: 1,
+    borderColor: '#D9E1DC',
+    borderRadius: 13,
+  },
+
+  cancelDeleteText: {
+    color: '#193D30',
+    fontSize: 15,
+    fontWeight: '600',
+  },
+
+  confirmDeleteButton: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+    borderRadius: 13,
+    backgroundColor: '#B9382D',
+  },
+
+  confirmDeleteText: {
+    color: '#FFFFFF',
+    fontSize: 15,
+    fontWeight: '600',
   },
 });

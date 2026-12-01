@@ -9,6 +9,8 @@ import {
   StyleSheet,
 } from 'react-native';
 
+import { Ionicons } from '@expo/vector-icons';
+
 import { ShoppingItem } from '../types/ShoppingItem';
 
 interface ShoppingItemCardProps {
@@ -69,12 +71,14 @@ export default function ShoppingItemCard({
   return (
     <View style={styles.card}>
       {isEditing ? (
-        <>
+        <View style={styles.editContainer}>
+
           <TextInput
             style={styles.input}
             value={name}
             onChangeText={setName}
             placeholder="Item name"
+            placeholderTextColor="#999990"
             accessibilityLabel="Edit item name"
           />
 
@@ -83,6 +87,7 @@ export default function ShoppingItemCard({
             value={quantity}
             onChangeText={setQuantity}
             placeholder="Quantity"
+            placeholderTextColor="#999990"
             keyboardType="number-pad"
             accessibilityLabel="Edit item quantity"
           />
@@ -91,28 +96,46 @@ export default function ShoppingItemCard({
             <Text style={styles.error}>{error}</Text>
           ) : null}
 
-          <View style={styles.actions}>
+          <View style={styles.editActions}>
             <TouchableOpacity
               style={styles.saveButton}
               onPress={handleSave}
               accessibilityRole="button"
+              accessibilityLabel="Save changes"
             >
-              <Text style={styles.buttonText}>Save</Text>
+              <Ionicons
+                name="checkmark"
+                size={18}
+                color="#FFFFFF"
+              />
+              <Text style={styles.actionText}>Save</Text>
             </TouchableOpacity>
 
             <TouchableOpacity
               style={styles.cancelButton}
               onPress={handleCancel}
               accessibilityRole="button"
+              accessibilityLabel="Cancel editing"
             >
-              <Text style={styles.buttonText}>Cancel</Text>
+              <Ionicons
+                name="close"
+                size={18}
+                color="#FFFFFF"
+              />
+              <Text style={styles.actionText}>Cancel</Text>
             </TouchableOpacity>
           </View>
-        </>
+
+        </View>
       ) : (
         <View style={styles.row}>
+
+          {/* Purchased checkbox */}
           <TouchableOpacity
-            style={styles.checkbox}
+            style={[
+              styles.checkbox,
+              item.purchased && styles.checkedCheckbox,
+            ]}
             onPress={() => onTogglePurchased(item.id)}
             accessibilityRole="checkbox"
             accessibilityState={{
@@ -120,17 +143,23 @@ export default function ShoppingItemCard({
             }}
             accessibilityLabel={`Mark ${item.name} as purchased`}
           >
-            <Text style={styles.checkboxText}>
-              {item.purchased ? '✓' : ''}
-            </Text>
+            {item.purchased && (
+              <Ionicons
+                name="checkmark"
+                size={17}
+                color="#FFFFFF"
+              />
+            )}
           </TouchableOpacity>
 
+          {/* Item details */}
           <View style={styles.itemDetails}>
             <Text
               style={[
                 styles.itemName,
                 item.purchased && styles.purchasedText,
               ]}
+              numberOfLines={1}
             >
               {item.name}
             </Text>
@@ -140,24 +169,35 @@ export default function ShoppingItemCard({
             </Text>
           </View>
 
+          {/* Edit and delete icons */}
           <View style={styles.actions}>
+
             <TouchableOpacity
-              style={styles.editButton}
+              style={styles.iconButton}
               onPress={() => setIsEditing(true)}
               accessibilityRole="button"
               accessibilityLabel={`Edit ${item.name}`}
             >
-              <Text style={styles.buttonText}>Edit</Text>
+              <Ionicons
+                name="pencil-outline"
+                size={19}
+                color="#718A7F"
+              />
             </TouchableOpacity>
 
             <TouchableOpacity
-              style={styles.deleteButton}
+              style={styles.iconButton}
               onPress={() => onDeleteItem(item.id)}
               accessibilityRole="button"
               accessibilityLabel={`Delete ${item.name}`}
             >
-              <Text style={styles.buttonText}>Delete</Text>
+              <Ionicons
+                name="trash-outline"
+                size={19}
+                color="#987D72"
+              />
             </TouchableOpacity>
+
           </View>
         </View>
       )}
@@ -167,11 +207,11 @@ export default function ShoppingItemCard({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: '#FFFFFF',
-    padding: 14,
-    borderRadius: 10,
-    marginBottom: 12,
-    elevation: 2,
+    backgroundColor: '#FBFAF6',
+    paddingHorizontal: 16,
+    paddingVertical: 17,
+    borderBottomWidth: 1,
+    borderBottomColor: '#EAE7DE',
   },
 
   row: {
@@ -180,86 +220,108 @@ const styles = StyleSheet.create({
   },
 
   checkbox: {
-    width: 25,
-    height: 25,
+    width: 29,
+    height: 29,
     borderWidth: 2,
-    borderColor: '#2878D0',
-    borderRadius: 5,
+    borderColor: '#BCC8BF',
+    borderRadius: 9,
     alignItems: 'center',
     justifyContent: 'center',
     marginRight: 12,
+    backgroundColor: '#FBFAF6',
   },
 
-  checkboxText: {
-    color: '#2878D0',
-    fontWeight: 'bold',
-    fontSize: 17,
+  checkedCheckbox: {
+    backgroundColor: '#587A6B',
+    borderColor: '#587A6B',
   },
 
   itemDetails: {
     flex: 1,
+    minWidth: 0,
   },
 
   itemName: {
-    fontSize: 16,
-    fontWeight: 'bold',
+    fontSize: 15,
+    fontWeight: '600',
+    color: '#153D30',
   },
 
   purchasedText: {
     textDecorationLine: 'line-through',
-    color: '#888888',
+    color: '#92958E',
   },
 
   quantity: {
-    color: '#777777',
+    color: '#829087',
+    fontSize: 12,
     marginTop: 4,
   },
 
   actions: {
     flexDirection: 'row',
-    gap: 6,
+    alignItems: 'center',
+    gap: 13,
+    marginLeft: 8,
+  },
+
+  iconButton: {
+    width: 29,
+    height: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  editContainer: {
+    gap: 10,
   },
 
   input: {
+    backgroundColor: '#F3EFE6',
     borderWidth: 1,
-    borderColor: '#DDDDDD',
-    borderRadius: 8,
-    padding: 10,
-    marginBottom: 10,
+    borderColor: '#D9DFD5',
+    borderRadius: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
+    fontSize: 14,
+    color: '#153D30',
   },
 
   error: {
-    color: 'red',
-    marginBottom: 10,
+    color: '#B54736',
+    fontSize: 13,
   },
 
-  editButton: {
-    backgroundColor: '#2878D0',
-    padding: 8,
-    borderRadius: 6,
-  },
-
-  deleteButton: {
-    backgroundColor: '#D94343',
-    padding: 8,
-    borderRadius: 6,
+  editActions: {
+    flexDirection: 'row',
+    gap: 10,
   },
 
   saveButton: {
-    backgroundColor: '#269B59',
-    padding: 10,
-    borderRadius: 6,
+    flex: 1,
+    backgroundColor: '#193D30',
+    padding: 11,
+    borderRadius: 10,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
   },
 
   cancelButton: {
-    backgroundColor: '#777777',
-    padding: 10,
-    borderRadius: 6,
+    flex: 1,
+    backgroundColor: '#8B9189',
+    padding: 11,
+    borderRadius: 10,
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 6,
   },
 
-  buttonText: {
+  actionText: {
     color: '#FFFFFF',
-    fontWeight: 'bold',
-    fontSize: 12,
+    fontSize: 13,
+    fontWeight: '600',
   },
 });
