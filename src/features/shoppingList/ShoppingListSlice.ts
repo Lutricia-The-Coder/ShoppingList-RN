@@ -82,6 +82,12 @@ const shoppingListSlice = createSlice({
         item.purchased = !item.purchased;
       }
     },
+    setStorageError: (
+  state,
+  action: PayloadAction<string | null>
+) => {
+  state.error = action.payload;
+},
   },
 
   extraReducers: builder => {
@@ -106,6 +112,7 @@ export const {
   editItem,
   deleteItem,
   togglePurchased,
+  setStorageError,
 } = shoppingListSlice.actions;
 
 export default shoppingListSlice.reducer;
