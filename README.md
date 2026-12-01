@@ -6,6 +6,12 @@ The application allows users to create and manage shopping lists by adding, edit
 
 ---
 
+## Preview
+
+| Empty shopping list | Shopping list | Delete confirmation |
+|---|---|---|
+| <img src="assets/preview/empty-list.png" alt="Empty shopping list screen" width="220"> | <img src="assets/preview/shopping-list.png" alt="Shopping list with an item" width="220"> | <img src="assets/preview/delete-confirmation.png" alt="Styled delete confirmation dialog" width="220"> |
+
 ## 1. Project Overview
 
 ShoppingListApp was developed to provide users with a convenient way to organize their shopping activities.
