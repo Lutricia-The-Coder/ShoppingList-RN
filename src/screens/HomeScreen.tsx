@@ -1,5 +1,5 @@
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 
 import {
   SafeAreaView,
@@ -7,7 +7,6 @@ import {
   Text,
   StyleSheet,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '../hooks/reduxHooks';
@@ -22,6 +21,7 @@ import {
 
 import AddItemForm from '../components/AddItemForm';
 import ShoppingList from '../components/ShoppingList';
+import FeedbackMessage from '../components/FeedbackMessage';
 
 export default function HomeScreen() {
   const dispatch = useAppDispatch();
@@ -38,35 +38,79 @@ export default function HomeScreen() {
     state => state.shoppingList.error
   );
 
+  const [feedback, setFeedback] = useState('');
+  const [feedbackType, setFeedbackType] =
+    useState<'success' | 'error'>('success');
+
+  // Load saved items when the screen opens
   useEffect(() => {
     dispatch(loadSavedItems());
   }, [dispatch]);
 
-  const handleAddItem = (name: string, quantity: number) => {
-    dispatch(addItem(name, quantity));
-    Alert.alert('Success', `${name} added to your shopping list.`);
+  // Automatically hide feedback after 3 seconds
+  useEffect(() => {
+    if (!feedback) {
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setFeedback('');
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
+  // Display feedback message
+  const showFeedback = (
+    message: string,
+    type: 'success' | 'error'
+  ) => {
+    setFeedback(message);
+    setFeedbackType(type);
   };
 
+  // Add shopping item
+  const handleAddItem = (
+    name: string,
+    quantity: number
+  ) => {
+    dispatch(addItem(name, quantity));
+
+    showFeedback(
+      `${name} added successfully!`,
+      'success'
+    );
+  };
+
+  // Edit shopping item
   const handleEditItem = (
     id: string,
     name: string,
     quantity: number
   ) => {
     dispatch(editItem({ id, name, quantity }));
-    Alert.alert('Success', `${name} updated successfully.`);
-  };
 
-  const handleDeleteItem = (id: string) => {
-    const item = items.find(item => item.id === id);
-
-    dispatch(deleteItem(id));
-
-    Alert.alert(
-      'Item deleted',
-      `${item?.name ?? 'Item'} was removed from your shopping list.`
+    showFeedback(
+      `${name} updated successfully!`,
+      'success'
     );
   };
 
+  // Delete shopping item
+  const handleDeleteItem = (id: string) => {
+    const item = items.find(
+      item => item.id === id
+    );
+
+    dispatch(deleteItem(id));
+
+    showFeedback(
+      `${item?.name ?? 'Item'} deleted successfully!`,
+      'success'
+    );
+  };
+
+  // Mark item as purchased or not purchased
   const handleTogglePurchased = (id: string) => {
     dispatch(togglePurchased(id));
   };
@@ -83,17 +127,25 @@ export default function HomeScreen() {
         </Text>
       </View>
 
+      <FeedbackMessage
+        message={feedback}
+        type={feedbackType}
+      />
+
+      {error && (
+        <FeedbackMessage
+          message={error}
+          type="error"
+        />
+      )}
+
       {loading ? (
         <ActivityIndicator size="large" />
       ) : (
         <>
-          {error && (
-            <Text style={styles.error}>
-              {error}
-            </Text>
-          )}
-
-          <AddItemForm onAddItem={handleAddItem} />
+          <AddItemForm
+            onAddItem={handleAddItem}
+          />
 
           <ShoppingList
             items={items}
@@ -129,10 +181,5 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#777777',
     marginTop: 5,
-  },
-
-  error: {
-    color: 'red',
-    marginBottom: 10,
   },
 });
