@@ -42,12 +42,10 @@ export default function HomeScreen() {
   const [feedbackType, setFeedbackType] =
     useState<'success' | 'error'>('success');
 
-  // Load saved items when the screen opens
   useEffect(() => {
     dispatch(loadSavedItems());
   }, [dispatch]);
 
-  // Automatically hide feedback after 3 seconds
   useEffect(() => {
     if (!feedback) {
       return;
@@ -60,7 +58,6 @@ export default function HomeScreen() {
     return () => clearTimeout(timer);
   }, [feedback]);
 
-  // Display feedback message
   const showFeedback = (
     message: string,
     type: 'success' | 'error'
@@ -69,7 +66,6 @@ export default function HomeScreen() {
     setFeedbackType(type);
   };
 
-  // Add shopping item
   const handleAddItem = (
     name: string,
     quantity: number
@@ -82,7 +78,6 @@ export default function HomeScreen() {
     );
   };
 
-  // Edit shopping item
   const handleEditItem = (
     id: string,
     name: string,
@@ -96,11 +91,8 @@ export default function HomeScreen() {
     );
   };
 
-  // Delete shopping item
   const handleDeleteItem = (id: string) => {
-    const item = items.find(
-      item => item.id === id
-    );
+    const item = items.find(item => item.id === id);
 
     dispatch(deleteItem(id));
 
@@ -110,51 +102,72 @@ export default function HomeScreen() {
     );
   };
 
-  // Mark item as purchased or not purchased
   const handleTogglePurchased = (id: string) => {
     dispatch(togglePurchased(id));
   };
 
   return (
     <SafeAreaView style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>
-          My Shopping List
-        </Text>
+      <View style={styles.content}>
 
-        <Text style={styles.subtitle}>
-          Keep track of your shopping items
-        </Text>
+        {/* Header */}
+        <View style={styles.header}>
+          <View style={styles.logoContainer}>
+            <View style={styles.bagHandle} />
+            <View style={styles.bagBody}>
+              <View style={styles.bagLine} />
+            </View>
+          </View>
+
+          <View style={styles.headerText}>
+            <Text style={styles.eyebrow}>
+              MY WEEKLY
+            </Text>
+
+            <Text style={styles.title}>
+              Market List
+            </Text>
+          </View>
+        </View>
+
+        {/* Feedback */}
+        {feedback !== '' && (
+          <FeedbackMessage
+            message={feedback}
+            type={feedbackType}
+          />
+        )}
+
+        {error && (
+          <FeedbackMessage
+            message={error}
+            type="error"
+          />
+        )}
+
+        {/* Shopping list content */}
+        {loading ? (
+          <ActivityIndicator
+            size="large"
+            color="#193D30"
+            style={styles.loader}
+          />
+        ) : (
+          <View style={styles.mainContent}>
+            <AddItemForm
+              onAddItem={handleAddItem}
+            />
+
+            <ShoppingList
+              items={items}
+              onTogglePurchased={handleTogglePurchased}
+              onEditItem={handleEditItem}
+              onDeleteItem={handleDeleteItem}
+            />
+          </View>
+        )}
+
       </View>
-
-      <FeedbackMessage
-        message={feedback}
-        type={feedbackType}
-      />
-
-      {error && (
-        <FeedbackMessage
-          message={error}
-          type="error"
-        />
-      )}
-
-      {loading ? (
-        <ActivityIndicator size="large" />
-      ) : (
-        <>
-          <AddItemForm
-            onAddItem={handleAddItem}
-          />
-
-          <ShoppingList
-            items={items}
-            onTogglePurchased={handleTogglePurchased}
-            onEditItem={handleEditItem}
-            onDeleteItem={handleDeleteItem}
-          />
-        </>
-      )}
     </SafeAreaView>
   );
 }
@@ -162,24 +175,85 @@ export default function HomeScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#F4F6F8',
-    padding: 16,
+    backgroundColor: '#F3EFE6',
+  },
+
+  content: {
+    flex: 1,
+    paddingHorizontal: 18,
+    paddingTop: 12,
   },
 
   header: {
-    marginTop: 20,
-    marginBottom: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 32,
+    gap: 12,
+  },
+
+  logoContainer: {
+    width: 44,
+    height: 44,
+    backgroundColor: '#193D30',
+    borderRadius: 15,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  bagHandle: {
+    position: 'absolute',
+    top: 10,
+    width: 12,
+    height: 9,
+    borderWidth: 1.8,
+    borderColor: '#FFFFFF',
+    borderBottomWidth: 0,
+    borderTopLeftRadius: 6,
+    borderTopRightRadius: 6,
+  },
+
+  bagBody: {
+    width: 17,
+    height: 17,
+    borderWidth: 1.8,
+    borderColor: '#FFFFFF',
+    borderRadius: 3,
+    marginTop: 7,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+
+  bagLine: {
+    width: 7,
+    height: 1.5,
+    backgroundColor: '#FFFFFF',
+  },
+
+  headerText: {
+    justifyContent: 'center',
+  },
+
+  eyebrow: {
+    fontSize: 10,
+    fontWeight: '700',
+    letterSpacing: 2.5,
+    color: '#718A7F',
+    marginBottom: 2,
   },
 
   title: {
-    fontSize: 26,
+    fontSize: 25,
+    fontFamily: 'Georgia',
     fontWeight: 'bold',
-    color: '#222222',
+    color: '#153D30',
   },
 
-  subtitle: {
-    fontSize: 14,
-    color: '#777777',
-    marginTop: 5,
+  mainContent: {
+    flex: 1,
+    gap: 20,
+  },
+
+  loader: {
+    marginTop: 50,
   },
 });
