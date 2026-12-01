@@ -9,14 +9,6 @@ import {
 import { ShoppingItem } from '../../types/ShoppingItem';
 import { loadShoppingItems } from '../../storage/shoppingListStorage';
 
-// Load saved items from AsyncStorage
-export const loadSavedItems = createAsyncThunk(
-  'shoppingList/loadSavedItems',
-  async () => {
-    return await loadShoppingItems();
-  }
-);
-
 interface ShoppingListState {
   items: ShoppingItem[];
   loading: boolean;
@@ -28,6 +20,14 @@ const initialState: ShoppingListState = {
   loading: true,
   error: null,
 };
+
+// Load saved shopping items
+export const loadSavedItems = createAsyncThunk(
+  'shoppingList/loadSavedItems',
+  async () => {
+    return await loadShoppingItems();
+  }
+);
 
 const shoppingListSlice = createSlice({
   name: 'shoppingList',
@@ -90,16 +90,13 @@ const shoppingListSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
-
       .addCase(loadSavedItems.fulfilled, (state, action) => {
         state.items = action.payload;
         state.loading = false;
       })
-
-      .addCase(loadSavedItems.rejected, (state, action) => {
+      .addCase(loadSavedItems.rejected, (state) => {
         state.loading = false;
-        state.error =
-          action.error.message || 'Could not load your shopping list.';
+        state.error = 'Could not load your saved shopping list.';
       });
   },
 });

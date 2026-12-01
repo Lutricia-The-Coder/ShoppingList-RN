@@ -5,7 +5,9 @@ import {
   isAnyOf,
 } from '@reduxjs/toolkit';
 
-import shoppingListReducer, {
+import shoppingListReducer from '../features/shoppingList/ShoppingListSlice';
+
+import {
   addItem,
   editItem,
   deleteItem,
