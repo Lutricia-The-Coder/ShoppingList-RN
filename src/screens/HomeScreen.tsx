@@ -1,3 +1,4 @@
+
 import React, { useEffect } from 'react';
 
 import {
@@ -6,6 +7,7 @@ import {
   Text,
   StyleSheet,
   ActivityIndicator,
+  Alert,
 } from 'react-native';
 
 import { useAppDispatch, useAppSelector } from '../hooks/reduxHooks';
@@ -20,25 +22,29 @@ import {
 
 import AddItemForm from '../components/AddItemForm';
 import ShoppingList from '../components/ShoppingList';
+
 export default function HomeScreen() {
   const dispatch = useAppDispatch();
-const items = useAppSelector(
-  state => state.shoppingList.items
-);
-const loading = useAppSelector(
-  state => state.shoppingList.loading
-);
 
-const error = useAppSelector(
-  state => state.shoppingList.error
-);
+  const items = useAppSelector(
+    state => state.shoppingList.items
+  );
 
-useEffect(() => {
-  dispatch(loadSavedItems());
-}, [dispatch]);
+  const loading = useAppSelector(
+    state => state.shoppingList.loading
+  );
+
+  const error = useAppSelector(
+    state => state.shoppingList.error
+  );
+
+  useEffect(() => {
+    dispatch(loadSavedItems());
+  }, [dispatch]);
 
   const handleAddItem = (name: string, quantity: number) => {
     dispatch(addItem(name, quantity));
+    Alert.alert('Success', `${name} added to your shopping list.`);
   };
 
   const handleEditItem = (
@@ -47,18 +53,24 @@ useEffect(() => {
     quantity: number
   ) => {
     dispatch(editItem({ id, name, quantity }));
+    Alert.alert('Success', `${name} updated successfully.`);
   };
 
   const handleDeleteItem = (id: string) => {
+    const item = items.find(item => item.id === id);
+
     dispatch(deleteItem(id));
+
+    Alert.alert(
+      'Item deleted',
+      `${item?.name ?? 'Item'} was removed from your shopping list.`
+    );
   };
 
   const handleTogglePurchased = (id: string) => {
     dispatch(togglePurchased(id));
   };
 
-  // Load saved items from AsyncStorage when the component mounts
-  
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
@@ -70,30 +82,27 @@ useEffect(() => {
           Keep track of your shopping items
         </Text>
       </View>
-{loading ? (
-  <ActivityIndicator size="large" />
-) : (
-  <>
-    {error && <Text>{error}</Text>}
 
-    <AddItemForm onAddItem={handleAddItem} />
+      {loading ? (
+        <ActivityIndicator size="large" />
+      ) : (
+        <>
+          {error && (
+            <Text style={styles.error}>
+              {error}
+            </Text>
+          )}
 
-    <ShoppingList
-      items={items}
-      onTogglePurchased={handleTogglePurchased}
-      onEditItem={handleEditItem}
-      onDeleteItem={handleDeleteItem}
-    />
-  </>
-)}
-      <AddItemForm onAddItem={handleAddItem} />
+          <AddItemForm onAddItem={handleAddItem} />
 
-      <ShoppingList
-        items={items}
-        onTogglePurchased={handleTogglePurchased}
-        onEditItem={handleEditItem}
-        onDeleteItem={handleDeleteItem}
-      />
+          <ShoppingList
+            items={items}
+            onTogglePurchased={handleTogglePurchased}
+            onEditItem={handleEditItem}
+            onDeleteItem={handleDeleteItem}
+          />
+        </>
+      )}
     </SafeAreaView>
   );
 }
@@ -120,5 +129,10 @@ const styles = StyleSheet.create({
     fontSize: 14,
     color: '#777777',
     marginTop: 5,
+  },
+
+  error: {
+    color: 'red',
+    marginBottom: 10,
   },
 });
